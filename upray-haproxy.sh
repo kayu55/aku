@@ -1,4 +1,3 @@
-cat > /usr/bin/upray-haproxy <<'UPRAYEOF'
 #!/bin/bash
 NC='\033[0;37m'
 green='\033[0;32m'
@@ -495,10 +494,6 @@ echo -e "[ ${GREEN}ok${NC} ] STATUS: XRAY=$(systemctl is-active xray) HAPROXY=$(
 nginx -t
 curl -s -o /dev/null -w "vless port 80: %{http_code} (400 = bener)\n" -m 3 http://127.0.0.1:80/vless
 cat /etc/xray/port.conf
-UPRAYEOF
-chmod +x /usr/bin/upray-haproxy
 crontab -l 2>/dev/null | grep -v 'fix-menu.sh' | crontab -
 rm -f /root/fix-menu.sh /root/cek-haproxy.sh /root/cek-bener.sh
 echo "WES - VERSI PALING FINAL, stream.conf GAK DIHAPUS MANEH"
-
-upray-haproxy
