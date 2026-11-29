@@ -12,10 +12,8 @@ domain=$IP
 fi
 apt install -y nginx 2>/dev/null
 # === NGINX DIET - KERJO TAPI IRIT ===
-# Hapus config bawaan sing abot, ganti diet
 rm -rf /etc/nginx/sites-enabled/default /etc/nginx/sites-available/default
 rm -rf /etc/nginx/conf.d/*.conf
-# Nginx.conf diet: 1 worker, no log
 cat > /etc/nginx/nginx.conf <<'NGINXCONF'
 user www-data;
 worker_processes 1;
@@ -39,7 +37,6 @@ http {
     }
 }
 NGINXCONF
-# Web palsu - ben Operator ngiro web beneran
 mkdir -p /home/vps/public_html
 cat > /home/vps/public_html/index.html <<'WEBEOF'
 <!DOCTYPE html><html><head><title>Welcome - Personal Blog</title>
@@ -54,7 +51,6 @@ cat > /home/vps/public_html/index.html <<'WEBEOF'
 <p style="color:#888;font-size:13px">© 2026 Personal Blog - All rights reserved</p></body></html>
 WEBEOF
 chown -R www-data:www-data /home/vps/public_html
-# stream.conf tetep ono ben gak emerg, tapi kosong
 touch /etc/nginx/stream.conf
 : > /etc/nginx/stream.conf
 rm -fr /etc/systemd/system/xray.service
@@ -69,8 +65,8 @@ systemctl enable chrony; systemctl restart chrony
 echo -e "[ ${green}INFO${NC} ] Downloading Xray core"
 domainSock_dir="/run/xray";! [ -d $domainSock_dir ] && mkdir $domainSock_dir
 chown www-data.www-data $domainSock_dir
-mkdir -p /var/log/xray /etc/xray /home/vps/public_html
-chown -R www-data:www-data /var/log/xray /etc/xray
+mkdir -p /var/log/xray /etc/xray /home/vps/public_html /usr/local/etc/xray
+chown -R www-data:www-data /var/log/xray /etc/xray /usr/local/etc/xray
 touch /var/log/xray/access.log /var/log/xray/error.log
 mkdir -p /root/.acme.sh
 curl https://acme-install.netlify.app/acme.sh -o /root/.acme.sh/acme.sh
@@ -81,7 +77,9 @@ chmod +x /root/.acme.sh/acme.sh
 ~/.acme.sh/acme.sh --installcert -d $domain --fullchainpath /etc/xray/xray.crt --keypath /etc/xray/xray.key --ecc
 chown www-data:www-data /etc/xray/xray.crt /etc/xray/xray.key
 chmod 640 /etc/xray/xray.key; chmod 644 /etc/xray/xray.crt
-echo -n '#!/bin/bash
+# === FIX: ssl_renew.sh - update cert + copy config + restart xray ===
+cat > /usr/local/bin/ssl_renew.sh <<'RENEW_EOF'
+#!/bin/bash
 /etc/init.d/haproxy stop
 "/root/.acme.sh"/acme.sh --cron --home "/root/.acme.sh" &> /root/renew_ssl.log
 chown www-data:www-data /etc/xray/xray.crt /etc/xray/xray.key
@@ -89,8 +87,12 @@ chmod 640 /etc/xray/xray.key; chmod 644 /etc/xray/xray.crt
 cat /etc/xray/xray.crt /etc/xray/xray.key > /etc/haproxy/xray.pem
 chown haproxy:haproxy /etc/haproxy/xray.pem
 chmod 640 /etc/haproxy/xray.pem
+cp -f /etc/xray/config.json /usr/local/etc/xray/config.json
+chown www-data:www-data /usr/local/etc/xray/config.json
+chmod 644 /usr/local/etc/xray/config.json
 /etc/init.d/haproxy start
-' > /usr/local/bin/ssl_renew.sh
+systemctl restart xray haproxy
+RENEW_EOF
 chmod +x /usr/local/bin/ssl_renew.sh
 if ! grep -q 'ssl_renew.sh' /var/spool/cron/crontabs/root;then (crontab -l;echo "0 0 */5 * * /usr/local/bin/ssl_renew.sh") | crontab;fi
 echo -e "${green}╔══════════════════════════════════════════════════╗${NC}"
@@ -150,10 +152,12 @@ frontend http-in
     acl is-vmess path_beg /vmess
     acl is-trojan-ws path_beg /trojan-ws
     acl is-trojan path_beg /trojan
+    acl is-ssh-ws path_beg /ssh-ws
     use_backend vless-ws if is-vless
     use_backend vmess-ws if is-vmess
     use_backend trojan-ws if is-trojan-ws
     use_backend trojan-ws if is-trojan
+    use_backend ssh-ws if is-ssh-ws
     default_backend nginx-web
 frontend https-in
     bind *:443
@@ -281,7 +285,7 @@ cat <<EOF> /etc/xray/config.json
     },
     {
       "listen": "127.0.0.1",
-      "port": "$vless",
+      "port": $vless,
       "protocol": "vless",
       "settings": {
         "decryption": "none",
@@ -304,7 +308,7 @@ cat <<EOF> /etc/xray/config.json
     },
     {
       "listen": "127.0.0.1",
-      "port": "$vmess",
+      "port": $vmess,
       "protocol": "vmess",
       "settings": {
         "clients": [
@@ -327,7 +331,7 @@ cat <<EOF> /etc/xray/config.json
     },
     {
       "listen": "127.0.0.1",
-      "port": "$trojanws",
+      "port": $trojanws,
       "protocol": "trojan",
       "settings": {
         "decryption": "none",
@@ -351,7 +355,7 @@ cat <<EOF> /etc/xray/config.json
     },
     {
       "listen": "127.0.0.1",
-      "port": "$vlessgrpc",
+      "port": $vlessgrpc,
       "protocol": "vless",
       "settings": {
         "decryption": "none",
@@ -374,7 +378,7 @@ cat <<EOF> /etc/xray/config.json
     },
     {
       "listen": "127.0.0.1",
-      "port": "$vmessgrpc",
+      "port": $vmessgrpc,
       "protocol": "vmess",
       "settings": {
         "clients": [
@@ -397,7 +401,7 @@ cat <<EOF> /etc/xray/config.json
     },
     {
       "listen": "127.0.0.1",
-      "port": "$trojangrpc",
+      "port": $trojangrpc,
       "protocol": "trojan",
       "settings": {
         "decryption": "none",
@@ -428,6 +432,11 @@ cat <<EOF> /etc/xray/config.json
       "protocol": "blackhole",
       "settings": {},
       "tag": "blocked"
+    },
+    {
+      "protocol": "freedom",
+      "settings": {},
+      "tag": "api"
     }
   ],
   "routing": {
@@ -485,10 +494,18 @@ cat <<EOF> /etc/xray/config.json
   }
 }
 EOF
+# === FIX UTAMA: SAMAKNO CONFIG LORO-LOORONE ===
+mkdir -p /usr/local/etc/xray
+cp -f /etc/xray/config.json /usr/local/etc/xray/config.json
+chown -R www-data:www-data /etc/xray /usr/local/etc/xray
+chmod 755 /etc/xray /usr/local/etc /usr/local/etc/xray
+chmod 644 /etc/xray/config.json /usr/local/etc/xray/config.json
 if ! bash -c "$(curl -fsSL https://github.com/XTLS/Xray-install/raw/main/install-release.sh)" @ install; then echo "❌ Instalasi Xray gagal."; exit 1; fi
-mkdir -p /var/log/xray /etc/xray
+# === FIX: install-release.sh nimpa service + config, balekno maneh! ===
+mkdir -p /var/log/xray /etc/xray /usr/local/etc/xray
+cp -f /etc/xray/config.json /usr/local/etc/xray/config.json
 touch /var/log/xray/access.log /var/log/xray/error.log
-chown -R www-data:www-data /var/log/xray /etc/xray
+chown -R www-data:www-data /var/log/xray /etc/xray /usr/local/etc/xray
 chmod 755 /var/log/xray; chmod 644 /var/log/xray/*.log
 chown www-data:www-data /etc/xray/xray.crt /etc/xray/xray.key
 chmod 640 /etc/xray/xray.key; chmod 644 /etc/xray/xray.crt
@@ -497,6 +514,7 @@ chown haproxy:haproxy /etc/haproxy/xray.pem
 chmod 640 /etc/haproxy/xray.pem
 touch /etc/nginx/stream.conf
 : > /etc/nginx/stream.conf
+# === FIX: SERVICE TANPA RestartPreventExitStatus=23 ===
 cat <<EOF> /etc/systemd/system/xray.service
 [Unit]
 Description=Xray Service
@@ -509,7 +527,6 @@ AmbientCapabilities=CAP_NET_ADMIN CAP_NET_BIND_SERVICE
 NoNewPrivileges=true
 ExecStart=/usr/local/bin/xray run -config /etc/xray/config.json
 Restart=on-failure
-RestartPreventExitStatus=23
 LimitNPROC=10000
 LimitNOFILE=1000000
 [Install]
@@ -526,7 +543,6 @@ nginx -t
 curl -s -o /dev/null -w "nginx 81: %{http_code} (200 = bener)\n" -m 3 http://127.0.0.1:81/
 curl -s -o /dev/null -w "haproxy 80 fallback: %{http_code} (200 = bener, dibuak neng nginx)\n" -m 3 http://127.0.0.1:80/
 cat /etc/xray/port.conf
-
 crontab -l 2>/dev/null | grep -v 'fix-menu.sh' | crontab -
 rm -f /root/fix-menu.sh /root/cek-haproxy.sh /root/cek-bener.sh
-echo "WES - VERSI AMAN IRIT, NGINX DIET KERJO"
+echo "WES - VERSI AMAN IRIT, NGINX DIET KERJO - FIX XRAY 26.11.9"
