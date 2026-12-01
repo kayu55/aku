@@ -1743,3 +1743,23 @@ systemctl daemon-reload
 systemctl restart xray
 systemctl status xray --no-pager | grep -E "Active|Main PID"
 ````
+## fix haproxy
+````
+ls -l /etc/haproxy/
+ls -l /etc/xray/*.crt /etc/xray/*.key 2>/dev/null
+ls -l /etc/nginx/*.crt /etc/nginx/*.key 2>/dev/null
+cat /etc/haproxy/haproxy.cfg | grep -i hap.pem
+````
+
+````
+cat /etc/xray/xray.crt /etc/xray/xray.key > /etc/haproxy/hap.pem
+chmod 600 /etc/haproxy/hap.pem
+ls -lh /etc/haproxy/hap.pem
+````
+
+````
+
+haproxy -c -f /etc/haproxy/haproxy.cfg
+systemctl restart haproxy
+systemctl status haproxy --no-pager
+````
