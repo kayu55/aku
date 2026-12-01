@@ -28,8 +28,6 @@ printf "%-17s %2s %-17s %2s \n" "$AKUN" "$exp     " "UNLOCKED${NORMAL}"
 fi
 fi
 done < /etc/passwd
-JUMLAH="$(awk -F: '$3 >= 1000 && $1 != "nobody" {print $1}' /etc/passwd | wc -l)"
-echo -e "${PURPLE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 echo -e "${PURPLE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 echo ""
 echo -e "\E[42;1;37m                DELETE USER               \E[0m"
@@ -37,16 +35,38 @@ echo -e "${PURPLE}━━━━━━━━━━━━━━━━━━━━�
 echo ""
 read -p "Username SSH to Delete : " Pengguna
 
+# PENGAMAN: ojo sampek hapus root / kosong
+if [[ -z "$Pengguna" || "$Pengguna" == "root" || "$Pengguna" == "ubuntu" || "$Pengguna" == "nobody" ]]; then
+    echo -e "Batal! Username gak boleh kosong / system."
+    read -n 1 -s -r -p "Press any key to back on menu"
+    menu-ssh
+    return
+fi
+
 if getent passwd $Pengguna > /dev/null 2>&1; then
-        userdel $Pengguna > /dev/null 2>&1
-        echo -e "User $Pengguna was removed."
+        echo -e "Menendang $Pengguna yang masih login..."
+        # Tendang mung user iki tok, user liyo AMAN
+        pkill -9 -u "$Pengguna" 2>/dev/null
+        kill -9 $(ps -u "$Pengguna" -o pid=) 2>/dev/null
+        sleep 1
+        # Hapus paksa + home + bersihkan passwd/shadow
+        userdel -f -r "$Pengguna" 2>/dev/null
+        rm -rf "/home/$Pengguna" "/var/mail/$Pengguna"
+        sed -i "/^$Pengguna:/d" /etc/passwd /etc/shadow /etc/group /etc/gshadow
+        sed -i "/ $Pengguna /d; /^$Pengguna /d" /root/log-limit.txt 2>/dev/null
+        # GAK USAH RESTART WS - ben user liyo gak melu pedot
+        if ! getent passwd $Pengguna > /dev/null 2>&1; then
+            echo -e "User $Pengguna was removed."
+        else
+            echo -e "Gagal hapus $Pengguna, coba manual."
+        fi
 else
         echo -e "Failure: User $Pengguna Not Exist."
 fi
 
 read -n 1 -s -r -p "Press any key to back on menu"
-
 menu-ssh
+
 }
 
 function ceklim(){
