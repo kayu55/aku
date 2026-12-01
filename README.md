@@ -1763,3 +1763,13 @@ haproxy -c -f /etc/haproxy/haproxy.cfg
 systemctl restart haproxy
 systemctl status haproxy --no-pager
 ````
+### install ssh
+````
+# 1. Gawe ulang hap.pem teko sertifikat nginx/xray sing anyar
+cat /etc/xray/xray.crt /etc/xray/xray.key > /etc/haproxy/hap.pem
+chmod 600 /etc/haproxy/hap.pem
+
+# 2. Restart loro-lorone
+systemctl restart nginx haproxy
+systemctl status nginx haproxy --no-pager
+````
