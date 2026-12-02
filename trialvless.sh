@@ -80,7 +80,7 @@ echo -e "\033[0;34m════════════════════�
 echo -e "Remarks        : ${user}"
 echo -e "Domain         : ${domain}"
 echo -e "Port none TLS  : 80, 8080, 8880, 2082, 2086, 2052, 2095"
-echo -e "Port TLS       : 443, 8443, 2096, 2053, 2083 "
+echo -e "Port TLS       : 443, 2053, 2083 "
 echo -e "Port gRPC      : 2087"
 echo -e "ID             : ${uuid}"
 echo -e "Encryption     : none"
