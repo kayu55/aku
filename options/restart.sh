@@ -8,14 +8,11 @@ clear
                 systemctl restart xray.service >/dev/null 2>&1
                 /etc/init.d/ssh restart
                 /etc/init.d/dropbear restart
-                #/etc/init.d/stunnel4 restart
                 /etc/init.d/stunnel5 restart
                 /etc/init.d/fail2ban restart
                 /etc/init.d/cron restart
                 /etc/init.d/nginx restart
-                haproxy -c -f /etc/haproxy/haproxy.cfg
-                systemctl restart haproxy
-                systemctl is-active haproxy
+                haproxy -c -f /etc/haproxy/haproxy.cfg && systemctl restart haproxy
                 pkill -f badvpn-udpgw
                 sleep 1
                 screen -dmS badvpn7100 badvpn-udpgw --listen-addr 127.0.0.1:7100 --max-clients 1000
