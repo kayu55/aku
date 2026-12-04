@@ -12,8 +12,11 @@ clear
 echo -e "${PURPLE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 echo -e "\E[42;1;37m               MEMBER SSH                 \E[0m"
 echo -e "${PURPLE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"      
-echo "USERNAME          EXP DATE          STATUS"
+echo "NO   USERNAME          EXP DATE          STATUS"
 echo -e "${PURPLE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+# --- BARU: gawe list + nomer ---
+declare -a LIST_USER=()
+NO=0
 while read expired
 do
 AKUN="$(echo $expired | cut -d: -f1)"
@@ -21,10 +24,12 @@ ID="$(echo $expired | grep -v nobody | cut -d: -f3)"
 exp="$(chage -l $AKUN | grep "Account expires" | awk -F": " '{print $2}')"
 status="$(passwd -S $AKUN | awk '{print $2}' )"
 if [[ $ID -ge 1000 ]]; then
+NO=$((NO+1))
+LIST_USER[$NO]="$AKUN"
 if [[ "$status" = "L" ]]; then
-printf "%-17s %2s %-17s %2s \n" "$AKUN" "$exp     " "LOCKED${NORMAL}"
+printf "%-4s %-17s %2s %-17s %2s \n" "$NO." "$AKUN" "$exp     " "LOCKED${NORMAL}"
 else
-printf "%-17s %2s %-17s %2s \n" "$AKUN" "$exp     " "UNLOCKED${NORMAL}"
+printf "%-4s %-17s %2s %-17s %2s \n" "$NO." "$AKUN" "$exp     " "UNLOCKED${NORMAL}"
 fi
 fi
 done < /etc/passwd
@@ -33,7 +38,22 @@ echo ""
 echo -e "\E[42;1;37m                DELETE USER               \E[0m"
 echo -e "${PURPLE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"  
 echo ""
-read -p "Username SSH to Delete : " Pengguna
+echo -e "Ketik Nomer / Nama user. Cth: 1 / arya"
+read -p "Pilih Nomor / Username SSH to Delete : " Input
+
+# --- BARU: nek input angka, ubah dadi jeneng ---
+if [[ "$Input" =~ ^[0-9]+$ ]]; then
+    if [[ -n "${LIST_USER[$Input]}" ]]; then
+        Pengguna="${LIST_USER[$Input]}"
+    else
+        echo -e "Nomer $Input gak ono!"
+        read -n 1 -s -r -p "Press any key to back on menu"
+        menu-ssh
+        return
+    fi
+else
+    Pengguna="$Input"
+fi
 
 # PENGAMAN: ojo sampek hapus root / kosong
 if [[ -z "$Pengguna" || "$Pengguna" == "root" || "$Pengguna" == "ubuntu" || "$Pengguna" == "nobody" ]]; then
@@ -122,61 +142,84 @@ read -n 1 -s -r -p "Press any key to back on menu"
 menu-ssh
 
 }
-function autokill(){
+function renewssh(){
 clear
-Green_font_prefix="\033[32m" && Red_font_prefix="\033[31m" && Green_background_prefix="\033[42;37m" && Red_background_prefix="\033[41;37m" && Font_color_suffix="\033[0m"
-Info="${Green_font_prefix}[ON]${Font_color_suffix}"
-Error="${Red_font_prefix}[OFF]${Font_color_suffix}"
-cek=$(grep -c -E "^# Autokill" /etc/cron.d/tendang)
-if [[ "$cek" = "1" ]]; then
-sts="${Info}"
+echo -e "${PURPLE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+echo -e "\E[42;1;37m               MEMBER SSH                 \E[0m"
+echo -e "${PURPLE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+echo "NO   USERNAME          EXP DATE          STATUS"
+echo -e "${PURPLE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+# --- BARU: gawe list + nomer ---
+declare -a LIST_USER=()
+NO=0
+while read expired
+do
+AKUN="$(echo $expired | cut -d: -f1)"
+ID="$(echo $expired | grep -v nobody | cut -d: -f3)"
+exp="$(chage -l $AKUN | grep "Account expires" | awk -F": " '{print $2}')"
+status="$(passwd -S $AKUN | awk '{print $2}' )"
+if [[ $ID -ge 1000 ]]; then
+NO=$((NO+1))
+LIST_USER[$NO]="$AKUN"
+if [[ "$status" = "L" ]]; then
+printf "%-4s %-17s %-20s %s \n" "$NO." "$AKUN" "$exp" "LOCKED"
 else
-sts="${Error}"
+printf "%-4s %-17s %-20s %s \n" "$NO." "$AKUN" "$exp" "UNLOCKED"
 fi
+fi
+done < /etc/passwd
+JUMLAH="$(awk -F: '$3 >= 1000 && $1 != "nobody" {print $1}' /etc/passwd | wc -l)"
+echo -e ""
+echo -e "${PURPLE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+echo -e "\E[42;1;37m            Perpanjang  User              \E[0m"
+echo -e "${PURPLE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+echo
+echo -e "Ketik Nomer / Nama user. Cth: 2 / arya"
+read -p "Pilih Nomor / Username : " Input
+# --- BARU: nek input angka, ubah dadi jeneng ---
+if [[ "$Input" =~ ^[0-9]+$ ]]; then
+    if [[ -n "${LIST_USER[$Input]}" ]]; then
+        User="${LIST_USER[$Input]}"
+    else
+        echo -e "Nomer $Input gak ono!"
+        read -n 1 -s -r -p "Press any key to back on menu"
+        menu-ssh
+        return
+    fi
+else
+    User="$Input"
+fi
+if id "$User" >/dev/null 2>&1; then
+read -p "Day Extend : " Days
+Today=`date +%s`
+Days_Detailed=$(( $Days * 86400 ))
+Expire_On=$(($Today + $Days_Detailed))
+Expiration=$(date -d @$Expire_On +%Y-%m-%d)
+Expiration_Display=$(date -d @$Expire_On '+%d %b %Y')
+passwd -u $User 2>/dev/null
+usermod -e $Expiration $User
+rm -f /tmp/baned/$User /tmp/toleransi/$User
 clear
-echo -e "${PURPLE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
-echo -e "\E[42;1;37m             AUTOKILL SSH          \E[0m"
-echo -e "${PURPLE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
-echo -e "Status Autokill : $sts        "
+echo -e "${PURPLE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+echo -e "\E[42;1;37m            Perpanjang  User              \E[0m"
+echo -e "${PURPLE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 echo -e ""
-echo -e "[1]  AutoKill After 1 Minutes  - 1 Akun 2 HP"
-echo -e "[2]  AutoKill After 5 Minutes"
-echo -e "[3]  AutoKill After 10 Minutes"
-echo -e "[4]  AutoKill After 15 Minutes"
-echo -e "[5]  Turn Off AutoKill/MultiLogin"
-echo -e "[x]  Menu"
-echo ""
-echo -e "${PURPLE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+echo -e " Username : $User"
+echo -e " Days Added : $Days Days"
+echo -e " Expires on :  $Expiration_Display"
 echo -e ""
-read -p "Select From Options [1-5 or x] :  " AutoKill
-if [[ "$AutoKill" == "x" ]]; then
-menu
-return
+echo -e "${PURPLE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+else
+clear
+echo -e "${PURPLE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+echo -e "\E[42;1;37m            Perpanjang  User              \E[0m"
+echo -e "${PURPLE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+echo -e ""
+echo -e "   Username Doesnt Exist      "
+echo -e ""
+echo -e "${PURPLE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 fi
-if [[ "$AutoKill" == "5" ]]; then
-rm -f /etc/cron.d/tendang
-service cron restart
-echo -e "Autokill OFF"
-sleep 2
-menu
-return
-fi
-read -p "Multilogin Maximum Number Of Allowed: " max
-echo -e ""
-# Tulis cron anyar
-echo "# Autokill" > /etc/cron.d/tendang
-case $AutoKill in
-1) echo "*/1 * * * *  root /usr/bin/tendang $max" >> /etc/cron.d/tendang ;;
-2) echo "*/5 * * * *  root /usr/bin/tendang $max" >> /etc/cron.d/tendang ;;
-3) echo "*/10 * * * *  root /usr/bin/tendang $max" >> /etc/cron.d/tendang ;;
-4) echo "*/15 * * * *  root /usr/bin/tendang $max" >> /etc/cron.d/tendang ;;
-*) echo "Pilihan salah!" ; sleep 2 ; autokill ; return ;;
-esac
-chmod +x /etc/cron.d/tendang
-service cron restart
-echo -e "Autokill ON - Cek tiap $AutoKill menit - Max $max login"
-cat /etc/cron.d/tendang
-sleep 2
+read -n 1 -s -r -p "Press any key to back on menu"
 menu-ssh
 }
 clear
@@ -212,7 +255,6 @@ case $opt in
 8) clear ; autokill ;;
 9) clear ; member ;;
 10) clear ; tendang ;;
-11) clear ; cekudp ;;
 0) clear ; menu ;;
 *) echo -e "" ; echo "Press any key to back on menu" ; sleep 1 ; menu ;;
 esac
