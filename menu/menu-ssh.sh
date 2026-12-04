@@ -38,7 +38,7 @@ echo ""
 echo -e "\E[42;1;37m                DELETE USER               \E[0m"
 echo -e "${PURPLE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"  
 echo ""
-echo -e "Ketik Nomer / Nama user. Cth: 1 / arya"
+echo -e "Ketik Nomer / Nama user"
 read -p "Pilih Nomor / Username SSH to Delete : " Input
 
 # --- BARU: nek input angka, ubah dadi jeneng ---
@@ -46,7 +46,7 @@ if [[ "$Input" =~ ^[0-9]+$ ]]; then
     if [[ -n "${LIST_USER[$Input]}" ]]; then
         Pengguna="${LIST_USER[$Input]}"
     else
-        echo -e "Nomer $Input gak ono!"
+        echo -e "Nomer $Input kosong!"
         read -n 1 -s -r -p "Press any key to back on menu"
         menu-ssh
         return
@@ -174,14 +174,14 @@ echo -e "${PURPLE}━━━━━━━━━━━━━━━━━━━━�
 echo -e "\E[42;1;37m            Perpanjang  User              \E[0m"
 echo -e "${PURPLE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 echo
-echo -e "Ketik Nomer / Nama user. Cth: 2 / arya"
+echo -e "Ketik Nomer / Nama user"
 read -p "Pilih Nomor / Username : " Input
 # --- BARU: nek input angka, ubah dadi jeneng ---
 if [[ "$Input" =~ ^[0-9]+$ ]]; then
     if [[ -n "${LIST_USER[$Input]}" ]]; then
         User="${LIST_USER[$Input]}"
     else
-        echo -e "Nomer $Input gak ono!"
+        echo -e "Nomer $Input kosong!"
         read -n 1 -s -r -p "Press any key to back on menu"
         menu-ssh
         return
