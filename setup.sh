@@ -169,7 +169,7 @@ echo "$SUB_DOMAIN" > /etc/xray/domain
 echo "$SUB_DOMAIN" > /etc/v2ray/domain
 echo "$SUB_DOMAIN" > /etc/xray/scdomain
 echo "IP=$SUB_DOMAIN" > /var/scrz-prem/ipvps.conf
-rm -rf cf
+
 sleep 1
 yellow "Domain added.."
 sleep 3
@@ -250,24 +250,29 @@ echo -e "┌──────────────────────�
 echo -e " \E[42;1;37m           >>> Install Tools <<<          \E[0m$NC"
 echo -e "└─────────────────────────────────────────┘"
 sleep 1
-wget -q https://raw.githubusercontent.com/kayu55/aku/main/vnstat.sh && chmod +x vnstat.sh && ./vnstat.sh
+wget -q https://raw.githubusercontent.com/kayu55/hapro/main/vnstat.sh && chmod +x vnstat.sh && ./vnstat.sh
 echo -e "┌─────────────────────────────────────────┐"
 echo -e " \E[42;1;37m          >>> Install SSH / WS <<<        \E[0m$NC"
 echo -e "└─────────────────────────────────────────┘"
 sleep 1
-wget -q https://raw.githubusercontent.com/kayu55/aku/main/ssh/ssh-vpn.sh -O /usr/bin/ssh-vpn && sed -i 's/\r$//' /usr/bin/ssh-vpn && chmod +x /usr/bin/ssh-vpn && ssh-vpn
-echo -e "┌─────────────────────────────────────────┐"
-echo -e " \E[42;1;37m            >>> Install Xray <<<         \E[0m$NC"
-echo -e "└─────────────────────────────────────────┘"
-sleep 1
-wget -q https://raw.githubusercontent.com/kayu55/aku/main/upray-wsgrpc.sh && sed -i 's/\r$//' upray-wsgrpc.sh && chmod +x upray-wsgrpc.sh && ./upray-wsgrpc.sh
+wget -q https://raw.githubusercontent.com/kayu55/hapro/main/ssh-vpn.sh -O /usr/bin/ssh-vpn && sed -i 's/\r$//' /usr/bin/ssh-vpn && chmod +x /usr/bin/ssh-vpn && ssh-vpn
 sleep 1
 echo -e "┌─────────────────────────────────────────┐"
-echo -e " \E[42;1;37m           >>> Install Backup <<<        \E[0m$NC"
+echo -e " \E[42;1;37m           >>> Install haproxy <<<           \E[0m$NC"
 echo -e "└─────────────────────────────────────────┘"
 sleep 1
-wget -q https://raw.githubusercontent.com/kayu55/aku/main/backup/set-br.sh && chmod +x set-br.sh && ./set-br.sh
-sleep 2
+wget -q https://raw.githubusercontent.com/kayu55/hapro/main/menu.sh -O /usr/bin/menu && sed -i 's/\r$//' /usr/bin/menu
+wget -q -O /usr/bin/menu-vless "https://raw.githubusercontent.com/kayu55/aku/main/menu/menu-vless.sh"
+wget -q -O /usr/bin/menu-vmess "https://raw.githubusercontent.com/kayu55/aku/main/menu/menu-vmess.sh"
+wget -q -O /usr/bin/menu-trojan "https://raw.githubusercontent.com/kayu55/aku/main/menu/menu-trojan.sh"
+wget -q -O /usr/bin/menu-ssh "https://raw.githubusercontent.com/kayu55/aku/main/menu/menu-ssh.sh"
+chmod +x /usr/bin/menu
+chmod +x /usr/bin/menu-vless
+chmod +x /usr/bin/menu-vmess
+chmod +x /usr/bin/menu-trojan
+chmod +x /usr/bin/menu-ssh
+wget -q https://raw.githubusercontent.com/kayu55/hapro/main/haproxyV4.sh -O /usr/bin/haproxyV4.sh && sed -i 's/\r$//' /usr/bin/haproxyV4.sh && chmod +x /usr/bin/haproxyV4.sh && haproxyV4.sh
+sleep 1
 
 echo -e "${GREEN}Install File ..${NC}"
 echo -e "${GREEN}Download Data Menu${NC}"
@@ -282,31 +287,27 @@ wget -q -O /usr/bin/tendang "https://raw.githubusercontent.com/kayu55/aku/main/o
 wget -q -O /usr/bin/clearlog "https://raw.githubusercontent.com/kayu55/aku/main/options/clearlog.sh"
 wget -q -O /usr/bin/running "https://raw.githubusercontent.com/kayu55/aku/main/options/running.sh"
 wget -q -O /usr/bin/speedtest "https://raw.githubusercontent.com/kayu55/aku/main/tools/speedtest_cli.py"
-wget -q -O /usr/bin/cek-bandwidth "https://raw.githubusercontent.com/kayu55/aku/main/options/cek-bandwidth.sh"
-wget -q -O /usr/bin/menu-vless "https://raw.githubusercontent.com/kayu55/aku/main/menu/menu-vless.sh"
-wget -q -O /usr/bin/menu-vmess "https://raw.githubusercontent.com/kayu55/aku/main/menu/menu-vmess.sh"
-wget -q -O /usr/bin/menu-trojan "https://raw.githubusercontent.com/kayu55/aku/main/menu/menu-trojan.sh"
-wget -q -O /usr/bin/menu-ssh "https://raw.githubusercontent.com/kayu55/aku/main/menu/menu-ssh.sh"
+#wget -q -O /usr/bin/cek-bandwidth "https://raw.githubusercontent.com/kayu55/aku/main/options/cek-bandwidth.sh"
 wget -q -O /usr/bin/menu-backup "https://raw.githubusercontent.com/kayu55/aku/main/menu/menu-backup.sh"
-wget -q -O /usr/bin/menu "https://raw.githubusercontent.com/kayu55/aku/main/menu/menu.sh"
 wget -q -O /usr/bin/xp "https://raw.githubusercontent.com/kayu55/aku/main/xp.sh"
 wget -q -O /usr/bin/addhost "https://raw.githubusercontent.com/kayu55/aku/main/menu/addhost.sh"
 wget -q -O /usr/bin/certxray "https://raw.githubusercontent.com/kayu55/aku/main/menu/cf.sh"
 wget -q -O /usr/bin/menu-set "https://raw.githubusercontent.com/kayu55/aku/main/menu/menu-set.sh"
 wget -q -O /usr/bin/create_vmess "https://raw.githubusercontent.com/kayu55/aku/main/create_vmess.sh"
 wget -q -O /usr/bin/create_vless "https://raw.githubusercontent.com/kayu55/aku/main/create_vless.sh"
-wget -q -O /usr/bin/babi "https://raw.githubusercontent.com/kayu55/aku/main/ssh/babi.sh"
 wget -q -O /usr/bin/create_trojan "https://raw.githubusercontent.com/kayu55/aku/main/create_trojan.sh"
 wget -q -O /usr/bin/create_ssh "https://raw.githubusercontent.com/kayu55/aku/main/create_ssh.sh"
 wget -q -O /usr/bin/autodel "https://raw.githubusercontent.com/kayu55/aku/main/autodel.sh"
-wget -q -O /usr/local/bin/cekvps "https://raw.githubusercontent.com/kayu55/aku/main/cekvps.sh"
-wget -q -O /usr/renewssh "https://raw.githubusercontent.com/kayu55/aku/main/renewssh.sh"
+wget -q https://raw.githubusercontent.com/kayu55/hapro/main/set-br.sh && chmod +x set-br.sh && ./set-br.sh
+wget -q https://raw.githubusercontent.com/kayu55/hapro/main/backup.sh -O /usr/bin/backup && sed -i 's/\r$//' /usr/bin/backup
+wget -q https://raw.githubusercontent.com/kayu55/hapro/main/restore.sh -O /usr/bin/restore && sed -i 's/\r$//' /usr/bin/restore
+wget -q https://raw.githubusercontent.com/kayu55/hapro/main/cekvps.sh -O /usr/bin/cekvps && sed -i 's/\r$//' /usr/bin/cekvps
+wget -q https://raw.githubusercontent.com/kayu55/hapro/main/babi.sh -O /usr/bin/babi && sed -i 's/\r$//' /usr/bin/babi
 
 chmod +x /usr/bin/create_vmess
 chmod +x /usr/bin/create_vless
 chmod +x /usr/bin/create_trojan
 chmod +x /usr/bin/create_ssh
-chmod +x /usr/bin/babi
 chmod +x /usr/bin/trialssh
 chmod +x /usr/bin/cekssh
 chmod +x /usr/bin/trialvmess
@@ -318,21 +319,17 @@ chmod +x /usr/bin/tendang
 chmod +x /usr/bin/clearlog
 chmod +x /usr/bin/running
 chmod +x /usr/bin/speedtest
-chmod +x /usr/bin/cek-bandwidth
-chmod +x /usr/bin/menu-vless
-chmod +x /usr/bin/menu-vmess
-chmod +x /usr/bin/menu-trojan
-chmod +x /usr/bin/menu-ssh
+#chmod +x /usr/bin/cek-bandwidth
 chmod +x /usr/bin/menu-backup
-chmod +x /usr/bin/menu
 chmod +x /usr/bin/xp
 chmod +x /usr/bin/addhost
 chmod +x /usr/bin/certxray
 chmod +x /usr/bin/menu-set
 chmod +x /usr/bin/autodel
-chmod +x /usr/local/bin/cekvps
-
-wget -q -O /usr/bin/renewssh "https://raw.githubusercontent.com/kayu55/aku/main/renewssh.sh" && sed -i 's/\r$//' /usr/bin/renewssh && chmod +x /usr/bin/renewssh
+chmod +x /usr/bin/backup
+chmod +x /usr/bin/restore
+chmod +x /usr/bin/cekvps
+chmod +x /usr/bin/babi
 
 cat > /etc/cron.d/cl_otm <<-END
 SHELL=/bin/sh
@@ -352,7 +349,7 @@ END
 cat > /etc/cron.d/xp_otm <<-END
 SHELL=/bin/sh
 PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
-58 23 * * * root /usr/bin/xp
+0 2 * * * root /usr/bin/xp
 END
 cat > /etc/cron.d/cl_otm <<-END
 SHELL=/bin/sh
@@ -385,16 +382,7 @@ fi
 if [ ! -f "/etc/log-create-user.log" ]; then
 echo "Log All Account " > /etc/log-create-user.log
 fi
-#history -c
-#echo $serverV > /opt/.ver
-#aureb=$(cat /home/re_otm)
-#b=11
-#$if [ $aureb -gt $b ]
-#then
-#gg="PM"
-#else
-#gg="AM"
-#fi
+
 curl -sS ifconfig.me > /etc/myipvps
 
 #install gotop
@@ -402,7 +390,8 @@ gotop_latest="$(curl -s https://api.github.com/repos/xxxserxxx/gotop/releases | 
     gotop_link="https://github.com/xxxserxxx/gotop/releases/download/v$gotop_latest/gotop_v"$gotop_latest"_linux_amd64.deb"
     curl -sL "$gotop_link" -o /tmp/gotop.deb
     dpkg -i /tmp/gotop.deb >/dev/null 2>&1
-    
+
+
 clear
 echo  ""
 echo  "Sukses Sayank..!!"
@@ -411,10 +400,10 @@ echo ""
 echo "===============-[ Script By Arya Blitar ]-==============="
 echo ""
 echo  "   >>> Service & Port"  | tee -a log-install.txt
-echo  "   - OpenSSH                 : 22"  | tee -a log-install.txt
+echo  "   - OpenSSH                 : 22, 2253"  | tee -a log-install.txt
 echo  "   - SSH Websocket           : 80" | tee -a log-install.txt
 echo  "   - SSH SSL Websocket       : 443" | tee -a log-install.txt
-echo  "   - Stunnel5                : 445, 447, 777" | tee -a log-install.txt
+echo  "   - Stunnel5                : 444, 445, 447, 777" | tee -a log-install.txt
 echo  "   - Dropbear                : 109, 143" | tee -a log-install.txt
 echo  "   - Badvpn                  : 7100-7300" | tee -a log-install.txt
 echo  "   - Nginx                   : 81" | tee -a log-install.txt
@@ -424,7 +413,6 @@ echo  "   - XRAY  Vless TLS         : 443" | tee -a log-install.txt
 echo  "   - XRAY  Vless None TLS    : 80" | tee -a log-install.txt
 echo  "   - Trojan GRPC             : 443" | tee -a log-install.txt
 echo  "   - Trojan WS               : 443" | tee -a log-install.txt
-#echo  "   - Sodosok WS/GRPC         : 443, 8443, 2087, 2096" | tee -a log-install.txt
 echo  ""  | tee -a log-install.txt
 echo  "   >>> Server Information & Other Features"  | tee -a log-install.txt
 echo  "   - Timezone                : Asia/Jakarta (GMT +7)"  | tee -a log-install.txt
@@ -433,7 +421,7 @@ echo  "   - Dflate                  : [ON]"  | tee -a log-install.txt
 echo  "   - IPtables                : [ON]"  | tee -a log-install.txt
 echo  "   - Auto-Reboot             : [ON]"  | tee -a log-install.txt
 echo  "   - Autoreboot              : 05.00 GMT +7" | tee -a log-install.txt
-echo  "   - AutoBackup             : 01.00 GMT +7" | tee -a log-install.txt
+echo  "   - AutoBackup              : 01.00 GMT +7" | tee -a log-install.txt
 echo  "   - AutoKill Multi Login User" | tee -a log-install.txt
 echo  "   - Auto Delete Expired Account" | tee -a log-install.txt
 echo  "   - Fully automatic script" | tee -a log-install.txt
@@ -449,8 +437,7 @@ echo  ""
 echo  "" | tee -a log-install.txt
 rm -fr /root/vnstat.sh
 rm -fr /root/ssh-vpn.sh
-rm -fr /root/iri.sh
-rm -fr /root/ins-xray.sh
+rm -fr /root/haproxy-V3.sh
 rm -fr /root/setup.sh
 rm -fr /root/set-br.sh
 rm -fr /root/domain
