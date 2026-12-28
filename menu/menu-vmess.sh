@@ -195,13 +195,13 @@ grpc=`cat <<EOF2
       "v": "2",
       "ps": "${user}",
       "add": "${domain}",
-      "port": "2087",
+      "port": "443",
       "id": "${uuid}",
       "aid": "0",
       "net": "grpc",
       "path": "vmess-grpc",
       "type": "none",
-      "host": "${domain}",
+      "host": "bug.com",
       "tls": "tls"
 }
 EOF2`
@@ -209,10 +209,34 @@ vmesslink1="vmess://$(echo $asu | base64 -w 0)"
 vmesslink2="vmess://$(echo $ask | base64 -w 0)"
 vmesslink3="vmess://$(echo $grpc | base64 -w 0)"
 clear
-echo -e "=========== XRAY/VMESS ==========="
-echo -e "Remarks       : ${user}"; echo -e "Expired On    : $exp"; echo -e "Domain        : ${domain}"; echo -e "id            : ${uuid}"; echo -e "Path          : /vmess"; echo -e "ServiceName   : vmess-grpc"
-echo -e "=================================="; echo -e "Link TLS : ${vmesslink1}"; echo -e "=================================="; echo -e "Link none TLS : ${vmesslink2}"; echo -e "=================================="; echo -e "Link GRPC : ${vmesslink3}"; echo -e "=================================="
-read -n 1 -s -r -p "Press any key to back on menu"; menu-vmess
+echo -e "\033[0;34m═══════════\033[0;33mXRAY/VMESS\033[0;34m═══════════${NC}"
+echo -e "\033[0;34m════════════════════════════════${NC}"
+echo -e "Remarks       : ${user}"
+echo -e "Created       : $hariini"
+echo -e "Expired On    : $exp 👍" 
+echo -e "Domain        : ${domain}" 
+echo -e "Port none TLS : 80, 8880"
+echo -e "Port TLS      : 443, 8443 "
+echo -e "Port gRPC     : 443 "
+echo -e "id            : ${uuid}" 
+echo -e "alterId       : 0" 
+echo -e "Security      : auto" 
+echo -e "Network       : ws" 
+echo -e "Path          : /vmess" 
+#echo -e "Path          : /(multipath) • ubah suka-suka" 
+echo -e "ServiceName   : vmess-grpc" 
+echo -e "\033[0;34m════════════════════════════════${NC}" 
+echo -e "Link TLS : "
+echo -e "${vmesslink1}" 
+echo -e "\033[0;34m════════════════════════════════${NC} "
+echo -e "Link none TLS : "
+echo -e "${vmesslink2}" 
+echo -e "\033[0;34m════════════════════════════════${NC} "
+echo -e "Link GRPC : "
+echo -e "${vmesslink3}"
+echo -e "\033[0;34m════════════════════════════════${NC}" 
+echo -e "\033[0;32m Sc By Arya Blitar ${NC}" 
+menu-vmess
 }
 clear
 echo -e "${PURPLE}┌─────────────────────────────────────────────────┐${NC}"
