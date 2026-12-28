@@ -128,12 +128,7 @@ read -n 1 -s -r -p "Press any key to back on menu"; menu-vmess
 }
 function user-ws(){
 clear
-mapfile -t USERS < <(awk '
-/^#vmess$/ {in_v=1; next}
-/^#vmessgrpc$/ {in_v=1; next}
-/^#/ && !/^###/ {in_v=0; next}
-in_v && /^### / {print $2}
-' /etc/xray/config.json | sort -u)
+mapfile -t USERS < <(awk '/^### / {print $2}' /etc/xray/config.json | sort -u)
 NUMBER=${#USERS[@]}
 if [[ $NUMBER == '0' ]]; then echo "Gak ono user VMESS!"; read -n 1 -s -r -p "Press any key"; menu-vmess; return; fi
 echo "     Check Detail XRAY Vmess"; echo "---------------------------------"; echo "     No  User   Expired"
@@ -154,12 +149,14 @@ fi
 domain=$(cat /etc/xray/domain)
 exp=$(grep -h "^### $user " /etc/xray/config.json | head -1 | awk '{print $3}')
 uuid=$(awk -v u="$user" '
-/^#vmess$/ {in_v=1; next}
-/^#vmessgrpc$/ {in_v=1; next}
-/^#/ && !/^###/ {in_v=0; next}
-in_v && index($0, "\"email\": \"" u "\"") {
-  if (match($0, /"id": *"[^"]*"/)) { s=substr($0, RSTART, RLENGTH); gsub(/"id": *"|"/, "", s); print s; exit }
-}' /etc/xray/config.json)
+  $0 ~ "^### " u " " {getline; 
+    if (match($0, /"id": *"[^"]*"/)) { s=substr($0, RSTART, RLENGTH); gsub(/"id": *"|"/, "", s); print s; exit }
+  }
+' /etc/xray/config.json)
+# cadangan nek id gak sak baris ngisor e ###
+if [ -z "$uuid" ]; then
+uuid=$(grep -B2 "\"email\": \"$user\"" /etc/xray/config.json | grep -o '"id": *"[^"]*"' | head -1 | cut -d'"' -f4)
+fi
 asu=`cat <<EOF2
       {
       "v": "2",
@@ -209,33 +206,27 @@ vmesslink1="vmess://$(echo $asu | base64 -w 0)"
 vmesslink2="vmess://$(echo $ask | base64 -w 0)"
 vmesslink3="vmess://$(echo $grpc | base64 -w 0)"
 echo -e "\033[0;34m═══════════\033[0;33mXRAY/VMESS\033[0;34m═══════════${NC}"
-echo -e "\033[0;34m════════════════════════════════${NC}"
 echo -e "Remarks       : ${user}"
-echo -e "Created       : $hariini"
-echo -e "Expired On    : $exp 👍" 
-echo -e "Domain        : ${domain}" 
+echo -e "Expired On    : $exp 👍"
+echo -e "Domain        : ${domain}"
 echo -e "Port none TLS : 80, 8880"
-echo -e "Port TLS      : 443, 8443 "
-echo -e "Port gRPC     : 443 "
-echo -e "id            : ${uuid}" 
-echo -e "alterId       : 0" 
-echo -e "Security      : auto" 
-echo -e "Network       : ws" 
-echo -e "Path          : /vmess" 
-#echo -e "Path          : /(multipath) • ubah suka-suka" 
-echo -e "ServiceName   : vmess-grpc" 
-echo -e "\033[0;34m════════════════════════════════${NC}" 
-echo -e "Link TLS : "
-echo -e "${vmesslink1}" 
-echo -e "\033[0;34m════════════════════════════════${NC} "
-echo -e "Link none TLS : "
-echo -e "${vmesslink2}" 
-echo -e "\033[0;34m════════════════════════════════${NC} "
-echo -e "Link GRPC : "
-echo -e "${vmesslink3}"
-echo -e "\033[0;34m════════════════════════════════${NC}" 
-echo -e "\033[0;32m Sc By Arya Blitar ${NC}" 
-menu-vmess
+echo -e "Port TLS      : 443, 8443"
+echo -e "Port gRPC     : 443"
+echo -e "id            : ${uuid}"
+echo -e "alterId       : 0"
+echo -e "Security      : auto"
+echo -e "Network       : ws"
+echo -e "Path          : /vmess"
+echo -e "ServiceName   : vmess-grpc"
+echo -e "\033[0;34m════════════════════════════════${NC}"
+echo -e "Link TLS :"; echo -e "${vmesslink1}"
+echo -e "\033[0;34m════════════════════════════════${NC}"
+echo -e "Link none TLS :"; echo -e "${vmesslink2}"
+echo -e "\033[0;34m════════════════════════════════${NC}"
+echo -e "Link GRPC :"; echo -e "${vmesslink3}"
+echo -e "\033[0;34m════════════════════════════════${NC}"
+echo -e "\033[0;32m Sc By Arya Blitar ${NC}"
+read -n 1 -s -r -p "Press any key to back on menu"; menu-vmess
 }
 clear
 echo -e "${PURPLE}┌─────────────────────────────────────────────────┐${NC}"
