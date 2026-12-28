@@ -128,13 +128,17 @@ read -n 1 -s -r -p "Press any key to back on menu"; menu-vmess
 }
 function user-ws(){
 clear
-mapfile -t USERS < <(awk '/^### / {print $2}' /etc/xray/config.json | sort -u)
+mapfile -t USERS < <(awk '
+/^#vmess/ {in_v=1; next}
+/^#(vless|trojan|shadowsocks)/ {in_v=0; next}
+in_v && /^### / {print $2}
+' /etc/xray/config.json | sort -u)
 NUMBER=${#USERS[@]}
 if [[ $NUMBER == '0' ]]; then echo "Gak ono user VMESS!"; read -n 1 -s -r -p "Press any key"; menu-vmess; return; fi
 echo "     Check Detail XRAY Vmess"; echo "---------------------------------"; echo "     No  User   Expired"
 for i in "${!USERS[@]}"; do
   u="${USERS[$i]}"
-  e=$(grep -h "^### $u " /etc/xray/config.json | head -1 | awk '{print $3}')
+  e=$(awk -v u="$u" '/^#vmess/{in_v=1;next} /^#(vless|trojan|shadowsocks)/{in_v=0;next} in_v && $0 ~ "^### " u " " {print $3; exit}' /etc/xray/config.json)
   echo "$((i+1))) $u $e"
 done
 read -rp "Pilih NOMER / ketik NAMA [1-$NUMBER / nama]: " INPUT
@@ -147,16 +151,14 @@ else
   if ! printf '%s\n' "${USERS[@]}" | grep -qx "$user"; then echo "User [$user] gak ketemu!"; sleep 1; menu-vmess; return; fi
 fi
 domain=$(cat /etc/xray/domain)
-exp=$(grep -h "^### $user " /etc/xray/config.json | head -1 | awk '{print $3}')
+exp=$(awk -v u="$user" '/^#vmess/{in_v=1;next} /^#(vless|trojan|shadowsocks)/{in_v=0;next} in_v && $0 ~ "^### " u " " {print $3; exit}' /etc/xray/config.json)
 uuid=$(awk -v u="$user" '
-  $0 ~ "^### " u " " {getline; 
+  /^#vmess/ {in_v=1; next}
+  /^#(vless|trojan|shadowsocks)/ {in_v=0; next}
+  in_v && $0 ~ "^### " u " " {getline;
     if (match($0, /"id": *"[^"]*"/)) { s=substr($0, RSTART, RLENGTH); gsub(/"id": *"|"/, "", s); print s; exit }
   }
 ' /etc/xray/config.json)
-# cadangan nek id gak sak baris ngisor e ###
-if [ -z "$uuid" ]; then
-uuid=$(grep -B2 "\"email\": \"$user\"" /etc/xray/config.json | grep -o '"id": *"[^"]*"' | head -1 | cut -d'"' -f4)
-fi
 asu=`cat <<EOF2
       {
       "v": "2",
